@@ -47,9 +47,9 @@ export default async function CityLayout({
 }) {
     const { city: citySlug } = await params;
 
-    // Fast reject if prefix doesn't match, allowing Next.js to check other routes
+    // If not a halal-restaurants- city SEO page, pass through to child routes (e.g. /[city]/[restaurant])
     if (!citySlug.startsWith('halal-restaurants-')) {
-        notFound();
+        return <>{children}</>;
     }
 
     const slug = citySlug.replace('halal-restaurants-', '');
