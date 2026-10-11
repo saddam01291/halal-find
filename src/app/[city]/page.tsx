@@ -9,10 +9,10 @@ import { Metadata, ResolvingMetadata } from 'next';
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(
-    { params }: { params: Promise<{ citySlug: string }> },
+    { params }: { params: Promise<{ city: string }> },
     parent: ResolvingMetadata
 ): Promise<Metadata> {
-    const { citySlug } = await params;
+    const { city: citySlug } = await params;
     const decodedSlug = decodeURIComponent(citySlug);
     const slug = decodedSlug.replace('halal-restaurants-', '');
     const cityPage = await getCityPageBySlug(slug);
@@ -66,12 +66,12 @@ export async function generateStaticParams() {
             ASCII_SLUG.test(city.city_slug)
         )
         .map((city) => ({
-            citySlug: `halal-restaurants-${city.city_slug}`,
+            city: `halal-restaurants-${city.city_slug}`,
         }));
 }
 
-export default async function CityPage({ params }: { params: Promise<{ citySlug: string }> }) {
-    const { citySlug } = await params;
+export default async function CityPage({ params }: { params: Promise<{ city: string }> }) {
+    const { city: citySlug } = await params;
     const decodedSlug = decodeURIComponent(citySlug);
 
     // Only handle slugs that start with 'halal-restaurants-'

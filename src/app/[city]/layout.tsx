@@ -2,8 +2,8 @@ import { Metadata } from 'next';
 import { getCityPageBySlug, getPlacesByCity } from '@/lib/api-server';
 import { notFound } from 'next/navigation';
 
-export async function generateMetadata({ params }: { params: Promise<{ citySlug: string }> }): Promise<Metadata> {
-    const { citySlug } = await params;
+export async function generateMetadata({ params }: { params: Promise<{ city: string }> }): Promise<Metadata> {
+    const { city: citySlug } = await params;
     
     // Only handle slugs that start with 'halal-restaurants-'
     if (!citySlug.startsWith('halal-restaurants-')) {
@@ -43,9 +43,9 @@ export default async function CityLayout({
     params,
 }: {
     children: React.ReactNode;
-    params: Promise<{ citySlug: string }>;
+    params: Promise<{ city: string }>;
 }) {
-    const { citySlug } = await params;
+    const { city: citySlug } = await params;
 
     // Fast reject if prefix doesn't match, allowing Next.js to check other routes
     if (!citySlug.startsWith('halal-restaurants-')) {
