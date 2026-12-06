@@ -110,20 +110,19 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
         name: `Halal Restaurants in ${cityPage.city_name}`,
         description: `Top-rated and verified halal restaurants in ${cityPage.city_name}`,
         itemListElement: restaurants.slice(0, 10).map((place, index) => {
-            const slugBase = `${place.name || 'restaurant'} ${place.city || ''}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-            const slug = `${slugBase}-${place.id}`;
+            const urlPath = buildRestaurantUrl(place.city, place.slug);
             return {
             '@type': 'ListItem',
             position: index + 1,
             item: {
                 '@type': 'Restaurant',
                 name: place.name,
-                url: `https://www.findhalalonly.com/restaurant/${slug}`,
+                url: `https://www.findhalalonly.com${urlPath}`,
                 address: {
                     '@type': 'PostalAddress',
                     streetAddress: place.address || '',
                     addressLocality: cityPage.city_name,
-                    addressCountry: 'IN'
+                    ...(cityPage.country ? { addressCountry: cityPage.country } : {})
                 }
             }
         };
@@ -331,7 +330,13 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                                {ratedRestaurants.filter((r: any) => r.rating > 0).sort((a: any, b: any) => b.rating - a.rating).map((place: any, index: number) => {
+                                {[...restaurants].sort((a: any, b: any) => {
+                                    if (Boolean(b.verified) !== Boolean(a.verified)) return b.verified ? 1 : -1;
+                                    const aOsm = a.verification_status === 'osm_import' ? 1 : 0;
+                                    const bOsm = b.verification_status === 'osm_import' ? 1 : 0;
+                                    if (bOsm !== aOsm) return bOsm - aOsm;
+                                    return (b.rating || 0) - (a.rating || 0);
+                                }).map((place: any, index: number) => {
                                     const restaurantUrl = buildRestaurantUrl(place.city, place.slug);
                                     return (
                                     <Link href={restaurantUrl} key={place.id} className="group">

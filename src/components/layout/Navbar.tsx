@@ -153,7 +153,7 @@ export function Navbar() {
                                     <Button
                                         size="sm"
                                         variant="outline"
-                                        className="hidden lg:flex items-center gap-2 border-emerald-200 text-emerald-700 hover:bg-emerald-50 rounded-full font-bold"
+                                        className="hidden lg:flex items-center gap-2 border-emerald-200 text-emerald-700 hover:bg-emerald-50 rounded-full font-bold whitespace-nowrap"
                                         onClick={() => setIsLoginOpen(true)}
                                     >
                                         <PlusCircle className="h-4 w-4" />
@@ -161,7 +161,7 @@ export function Navbar() {
                                     </Button>
                                     <Button
                                         size="sm"
-                                        className="rounded-full bg-slate-900 text-white hover:bg-slate-800 shadow-lg shadow-slate-200 font-bold"
+                                        className="rounded-full bg-slate-900 text-white hover:bg-slate-800 shadow-lg shadow-slate-200 font-bold whitespace-nowrap px-4"
                                         onClick={() => setIsLoginOpen(true)}
                                     >
                                         Sign In
@@ -174,7 +174,7 @@ export function Navbar() {
                         {!user && (
                             <Button
                                 size="sm"
-                                className="sm:hidden rounded-full bg-slate-900 text-white shadow-sm h-8 px-3 text-xs"
+                                className="sm:hidden rounded-full bg-slate-900 text-white shadow-sm h-8 px-3 text-xs whitespace-nowrap"
                                 onClick={() => setIsLoginOpen(true)}
                             >
                                 Sign In

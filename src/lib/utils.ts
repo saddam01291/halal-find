@@ -72,8 +72,8 @@ export function getValidImageUrl(url?: string | null, seed?: string, name?: stri
         MEAT: [
             'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&q=80', // BBQ Kebab
             'https://images.unsplash.com/photo-1625398407796-82650a8c14ab?w=800&q=80', // Kebab Wrap
-            'https://images.unsplash.com/photo-1544025162-d76694265947?w=800&q=80', // Grilled Steak
-            'https://images.unsplash.com/photo-1600891964092-4316c288032e?w=800&q=80', // Steak
+            'https://images.unsplash.com/photo-1574484284002-952d92456975?w=800&q=80', // Shawarma Platter
+            'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=800&q=80', // Biryani & Meat
         ],
         VEG: [
             'https://images.unsplash.com/photo-1567306301408-9b74779a11af?w=800&q=80', // Salad
@@ -82,7 +82,7 @@ export function getValidImageUrl(url?: string | null, seed?: string, name?: stri
         ],
         GENERAL: [
             'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&q=80', // Platter
-            'https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=800&q=80', // Gourmet
+            'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=800&q=80', // Spiced Curry Dish
             'https://images.unsplash.com/photo-1455619452474-d2be8b1e70cd?w=800&q=80', // Street Food
         ]
     };
@@ -197,11 +197,15 @@ export function buildRestaurantUrl(city: string | null | undefined, slug: string
  * Heavily weights Quality (Verified/Rated) to ensure trusted results stay at the top.
  */
 export function calculateRelevance(
-    place: { lat?: number | null; lng?: number | null; rating: number; verified: boolean; review_count: number },
+    place: { lat?: number | null; lng?: number | null; rating: number; verified: boolean; review_count: number; verification_status?: string | null },
     userCoords?: { lat: number; lng: number } | null
 ): { score: number; distance: number | null } {
-    // Quality Boosts (MASSIVE override for mere proximity)
-    const verificationBoost = place.verified ? 5000 : 0;
+    // Quality Boosts (Verified > OSM Halal > Rated > Unverified)
+    const verificationBoost = place.verified || place.verification_status === 'owner_verified' || place.verification_status === 'community_verified'
+        ? 5000
+        : place.verification_status === 'osm_import'
+            ? 2000
+            : 0;
     const ratingBoost = (place.rating > 0) ? 1000 : 0;
 
     if (!userCoords || place.lat === undefined || place.lat === null || place.lng === undefined || place.lng === null) {

@@ -10,6 +10,7 @@ export const supabaseServer = createClient(supabaseUrl, supabaseAnonKey);
 export const PLACE_LIST_COLUMNS = 'id, created_at, slug, name, cuisine, address, city, rating, review_count, image, lat, lng, tags, verified, verification_status, halal_status, halal_source, serves_alcohol, phone, email';
 
 export async function getPlacesServer(): Promise<DbPlace[]> {
+    // Prioritize verified & OSM-tagged halal spots first, then top-rated
     const { data, error } = await supabaseServer
         .from('places')
         .select(PLACE_LIST_COLUMNS)
@@ -18,7 +19,8 @@ export async function getPlacesServer(): Promise<DbPlace[]> {
         .neq('address', 'Address not listed')
         .order('verified', { ascending: false })
         .order('rating', { ascending: false })
-        .order('review_count', { ascending: false });
+        .order('review_count', { ascending: false })
+        .limit(1000);
 
     if (error) {
         console.error('Error fetching places on server:', error);
@@ -95,55 +97,100 @@ export async function getReviewsForPlaceServer(placeId: string): Promise<any[]> 
 }
 
 export async function searchPlacesServer(query: string, coords?: { lat: number; lng: number }): Promise<DbPlace[]> {
-    const cleansedSearch = query?.replace(/\s+/g, '').toLowerCase() || '';
-    
-    // Fallback fetching mechanism as RPC might fail on the server if not setup consistently
-    const { data: allData, error } = await supabaseServer
+    const trimmed = (query || '').trim();
+    if (!trimmed) {
+        const { data, error } = await supabaseServer
+            .from('places')
+            .select(PLACE_LIST_COLUMNS)
+            .not('address', 'is', null)
+            .neq('address', '')
+            .neq('address', 'Address not listed')
+            .order('verified', { ascending: false })
+            .order('rating', { ascending: false })
+            .order('review_count', { ascending: false })
+            .limit(100);
+
+        if (error || !data) {
+            console.error('Error fetching places for search on server:', error);
+            return [];
+        }
+        return data;
+    }
+
+    // Sanitize for PostgREST .or() filter syntax
+    const safeTerm = trimmed.replace(/[,()%*]/g, ' ').replace(/\s+/g, ' ').trim();
+    const { data, error } = await supabaseServer
         .from('places')
         .select(PLACE_LIST_COLUMNS)
         .not('address', 'is', null)
         .neq('address', '')
         .neq('address', 'Address not listed')
-        .limit(1000); // Higher limit on server since it's pre-rendered
-
-    if (error || !allData) {
-        console.error('Error fetching places for search on server:', error);
-        return [];
-    }
-    
-    if (!cleansedSearch) {
-        // Return top places if no query
-        return allData
-            .sort((a, b) => b.rating - a.rating || b.review_count - a.review_count)
-            .slice(0, 100);
-    }
-
-    const fuzzyFiltered = allData.filter(p => {
-        const nameStr = (p.name || '').replace(/\s+/g, '').toLowerCase();
-        const cityStr = (p.city || '').replace(/\s+/g, '').toLowerCase();
-        const addrStr = (p.address || '').replace(/\s+/g, '').toLowerCase();
-        const cuisineStr = (p.cuisine || '').replace(/\s+/g, '').toLowerCase();
-        
-        return nameStr.includes(cleansedSearch) || 
-               cityStr.includes(cleansedSearch) || 
-               addrStr.includes(cleansedSearch) ||
-               cuisineStr.includes(cleansedSearch);
-    });
-    
-    return fuzzyFiltered.slice(0, 100);
-}
-export async function getAllPlaceIdsForSitemap(): Promise<{ id: string, name: string | null, city: string | null, slug: string | null, created_at: string | null }[]> {
-    const { data, error } = await supabaseServer
-        .from('places')
-        .select('id, name, city, slug, created_at')
-        .order('created_at', { ascending: false })
-        .limit(50000);
+        .or(`name.ilike.%${safeTerm}%,city.ilike.%${safeTerm}%,address.ilike.%${safeTerm}%,cuisine.ilike.%${safeTerm}%`)
+        .order('verified', { ascending: false })
+        .order('rating', { ascending: false })
+        .order('review_count', { ascending: false })
+        .limit(150);
 
     if (error) {
-        console.error('Error fetching place IDs for sitemap:', error);
+        console.error('Error searching places on server:', error);
         return [];
     }
-    return data || [];
+
+    if (data && data.length > 0) {
+        return data;
+    }
+
+    // Multi-word fallback: match primary token (e.g. "Biryani London" -> matches either token)
+    const tokens = safeTerm.split(' ').filter(t => t.length >= 3);
+    if (tokens.length > 1) {
+        const orClauses = tokens
+            .slice(0, 3)
+            .flatMap(t => [`name.ilike.%${t}%`, `city.ilike.%${t}%`, `cuisine.ilike.%${t}%`])
+            .join(',');
+        const { data: tokenData } = await supabaseServer
+            .from('places')
+            .select(PLACE_LIST_COLUMNS)
+            .not('address', 'is', null)
+            .neq('address', '')
+            .neq('address', 'Address not listed')
+            .or(orClauses)
+            .order('verified', { ascending: false })
+            .order('rating', { ascending: false })
+            .limit(100);
+
+        if (tokenData) {
+            return tokenData.filter(p => {
+                const hay = `${p.name || ''} ${p.city || ''} ${p.address || ''} ${p.cuisine || ''}`.toLowerCase();
+                return tokens.every(t => hay.includes(t.toLowerCase()));
+            });
+        }
+    }
+
+    return [];
+}
+
+export async function getAllPlaceIdsForSitemap(): Promise<{ id: string, name: string | null, city: string | null, slug: string | null, created_at: string | null }[]> {
+    const PAGE_SIZE = 1000;
+    const all: { id: string, name: string | null, city: string | null, slug: string | null, created_at: string | null }[] = [];
+    for (let page = 0; page < 50; page++) {
+        const from = page * PAGE_SIZE;
+        const to = from + PAGE_SIZE - 1;
+        const { data, error } = await supabaseServer
+            .from('places')
+            .select('id, name, city, slug, created_at')
+            .not('slug', 'is', null)
+            .order('created_at', { ascending: false })
+            .range(from, to);
+
+        if (error) {
+            console.error('Error fetching place IDs for sitemap:', error);
+            break;
+        }
+        if (!data || data.length === 0) break;
+        all.push(...data);
+        if (data.length < PAGE_SIZE) break;
+    }
+    return all;
 }
 
 // ─── City SEO Pages ──────────────────────
@@ -185,14 +232,14 @@ export async function getPlacesByCity(cityName: string): Promise<DbPlace[]> {
     const { data, error } = await supabaseServer
         .from('places')
         .select(PLACE_LIST_COLUMNS)
-        .eq('city', cityName)
+        .ilike('city', cityName)
         .not('address', 'is', null)
         .neq('address', '')
         .neq('address', 'Address not listed')
         .order('verified', { ascending: false })
         .order('rating', { ascending: false })
         .order('review_count', { ascending: false })
-        .limit(50);
+        .limit(100);
 
     if (error) {
         console.error('Error fetching places by city:', error);

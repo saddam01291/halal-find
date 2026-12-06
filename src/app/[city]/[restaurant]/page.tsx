@@ -124,7 +124,6 @@ export default async function RestaurantPage({
             streetAddress: place.address || 'Address Pending',
             addressLocality: placeCity,
             addressRegion: placeCity,
-            addressCountry: 'IN'
         },
         geo: (place.lat && place.lng) ? {
             '@type': 'GeoCoordinates',
@@ -265,21 +264,28 @@ export default async function RestaurantPage({
                                 <div className="flex-1">
                                     <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-1.5 sm:mb-2">About {name} — Halal Dining in {placeCity}</h2>
                                     <p className="text-slate-500 leading-relaxed text-sm sm:text-lg italic">
-                                        Helping you find verified Halal dining experiences through transparent community feedback.
+                                        {place.verification_status === 'owner_verified'
+                                            ? 'Owner-certified halal establishment verified with documentation.'
+                                            : place.verification_status === 'community_verified'
+                                            ? 'Community-verified halal dining spot confirmed by local diners.'
+                                            : place.verification_status === 'osm_import'
+                                            ? 'Tagged diet:halal=yes by OpenStreetMap contributors — confirm details on arrival.'
+                                            : 'Listing pending community or owner halal verification.'}
                                     </p>
                                     <div className="text-slate-600 leading-relaxed text-sm sm:text-base mt-4 sm:mt-6 space-y-4">
                                         <p>
-                                            Our community of halal diners has highlighted <strong>{name}</strong> as a key destination for anyone exploring the <strong>{placeCity}</strong> food scene.
-                                            Located at {place.address}, this spot specializes in {cuisine} dishes that have been vetted for quality and authenticity.
+                                            <strong>{name}</strong> is located at {place.address || 'location pending'} in <strong>{placeCity}</strong>, serving {cuisine} cuisine.
                                         </p>
-                                        <p>
-                                            What sets <strong>{name}</strong> apart is the consistent feedback from local visitors who appreciate its commitment to halal standards.
-                                            With a solid {place.rating || 0}-star rating from {place.review_count || 0} community members, it has become a reliable choice for families and food enthusiasts alike seeking a genuine <strong>halal restaurant in {placeCity}</strong>.
-                                        </p>
-                                        <p>
-                                            At FindHalal, we don&apos;t just list places; we verify them. <strong>{name}</strong> is part of our transparent directory where safety and dietary values come first.
-                                            Browse the latest community photos and trust scores below to plan your visit with confidence.
-                                        </p>
+                                        {place.review_count > 0 && place.rating > 0 ? (
+                                            <p>
+                                                Currently rated {place.rating}/5 across {place.review_count} listed reviews.
+                                                {place.halal_source ? ` Listed halal source: ${place.halal_source}.` : ''}
+                                            </p>
+                                        ) : (
+                                            <p>
+                                                No community reviews have been submitted on FindHalal for <strong>{name}</strong> yet. If you have visited this spot, share a review or confirm its halal status below to help other Muslim diners.
+                                            </p>
+                                        )}
                                     </div>
                                 </div>
 

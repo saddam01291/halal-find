@@ -1,7 +1,19 @@
+'use client';
+
+import { useState } from 'react';
 import Link from 'next/link';
-import { MapPin, PlusCircle, Mail } from 'lucide-react';
+import { MapPin, PlusCircle, CheckCircle2 } from 'lucide-react';
 
 export function Footer() {
+    const [email, setEmail] = useState('');
+    const [subscribed, setSubscribed] = useState(false);
+
+    const handleSubscribe = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!email.trim()) return;
+        setSubscribed(true);
+        setEmail('');
+    };
     return (
         <footer className="bg-slate-900 text-slate-400 py-8 sm:py-12 mt-12 sm:mt-20">
             <div className="container mx-auto px-4">
@@ -37,10 +49,24 @@ export function Footer() {
                         
                         <h4 className="text-white font-semibold mb-3 sm:mb-4 text-xs sm:text-sm uppercase tracking-wider">Stay Updated</h4>
                         <p className="text-xs text-slate-400 mb-3 leading-relaxed">Get notified when new verified halal spots open near you.</p>
-                        <form className="flex" onSubmit={(e) => { e.preventDefault(); alert("Thanks for subscribing!"); }}>
-                            <input type="email" placeholder="Email address" className="bg-slate-800 border border-slate-700 text-white text-xs rounded-l-lg px-3 py-2 w-full focus:outline-none focus:border-emerald-500" required />
-                            <button type="submit" className="bg-emerald-600 text-white px-3 py-2 rounded-r-lg text-xs font-bold hover:bg-emerald-500 transition-colors">Subscribe</button>
-                        </form>
+                        {subscribed ? (
+                            <div className="flex items-center gap-2 text-xs text-emerald-400 font-semibold bg-emerald-950/50 border border-emerald-800/60 rounded-lg px-3 py-2">
+                                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                                <span>Thanks! You&apos;re subscribed for updates.</span>
+                            </div>
+                        ) : (
+                            <form className="flex" onSubmit={handleSubscribe}>
+                                <input
+                                    type="email"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    placeholder="Email address"
+                                    className="bg-slate-800 border border-slate-700 text-white text-xs rounded-l-lg px-3 py-2 w-full focus:outline-none focus:border-emerald-500"
+                                    required
+                                />
+                                <button type="submit" className="bg-emerald-600 text-white px-3 py-2 rounded-r-lg text-xs font-bold hover:bg-emerald-500 transition-colors whitespace-nowrap">Subscribe</button>
+                            </form>
+                        )}
                     </div>
                 </div>
                 <div className="border-t border-slate-800 mt-6 sm:mt-10 pt-4 sm:pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-[10px] sm:text-xs">

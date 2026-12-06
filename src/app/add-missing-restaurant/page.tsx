@@ -1,7 +1,7 @@
-import { MapPin, Search, ShieldCheck, Send, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Search, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
 import Link from 'next/link';
+import { AddMissingForm } from './AddMissingForm';
 
 export const metadata = {
   title: "Add a Missing Restaurant | Find Halal",
@@ -22,7 +22,7 @@ export default function AddMissingRestaurantPage() {
           </div>
           <h1 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight">Add a <span className="text-emerald-400">Missing Restaurant</span></h1>
           <p className="text-xl text-slate-400 max-w-2xl mx-auto">
-            Know a great Halal place that isn't on our map? Help thousands of others find it by submitting it below.
+            Know a great Halal place that isn&apos;t on our map? Help thousands of others find it by submitting it below.
           </p>
         </div>
       </section>
@@ -80,55 +80,7 @@ export default function AddMissingRestaurantPage() {
 
           {/* Form Side */}
           <div className="lg:col-span-2">
-            <div className="bg-white p-8 md:p-12 rounded-[2.5rem] border border-slate-100 shadow-2xl shadow-slate-200/60">
-              <div className="flex items-center gap-3 mb-8">
-                <div className="h-12 w-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center">
-                  <MapPin className="h-6 w-6" />
-                </div>
-                <div>
-                  <h2 className="text-2xl font-bold text-slate-900">Restaurant Details</h2>
-                  <p className="text-slate-500 text-sm">Tell us everything you know about this place.</p>
-                </div>
-              </div>
-              
-              <form className="space-y-6">
-                <div className="space-y-2">
-                  <label className="text-sm font-bold text-slate-700 ml-1">Restaurant Name <span className="text-red-500">*</span></label>
-                  <Input placeholder="e.g. Al Baik, Kebabistan..." className="h-14 rounded-2xl border-slate-100 focus:border-emerald-500 bg-slate-50/50" required />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <label className="text-sm font-bold text-slate-700 ml-1">City <span className="text-red-500">*</span></label>
-                    <Input placeholder="e.g. London, Dubai, Mumbai" className="h-14 rounded-2xl border-slate-100 focus:border-emerald-500 bg-slate-50/50" required />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-bold text-slate-700 ml-1">Neighborhood / Area</label>
-                    <Input placeholder="e.g. Downtown" className="h-14 rounded-2xl border-slate-100 focus:border-emerald-500 bg-slate-50/50" />
-                  </div>
-                </div>
-                
-                <div className="space-y-2">
-                  <label className="text-sm font-bold text-slate-700 ml-1">Full Address or Google Maps Link</label>
-                  <Input placeholder="Paste Google Maps URL or type full address" className="h-14 rounded-2xl border-slate-100 focus:border-emerald-500 bg-slate-50/50" />
-                </div>
-
-                <div className="space-y-2 pt-4">
-                  <label className="text-sm font-bold text-slate-700 ml-1">Halal Status & Additional Info</label>
-                  <textarea 
-                    className="w-full min-h-[120px] p-4 rounded-2xl border border-slate-100 focus:border-emerald-500 bg-slate-50/50 outline-none transition-all resize-none"
-                    placeholder="Is it HMC certified? Muslim owned? Do they serve alcohol? Share any details..."
-                  />
-                </div>
-
-                <div className="pt-4 border-t border-slate-100">
-                  <Button type="button" className="w-full md:w-auto px-10 h-16 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-lg font-bold shadow-xl shadow-emerald-200 flex items-center justify-center gap-3">
-                    <Send className="h-5 w-5" />
-                    Submit Restaurant
-                  </Button>
-                </div>
-              </form>
-            </div>
+            <AddMissingForm />
           </div>
 
         </div>

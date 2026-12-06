@@ -56,8 +56,8 @@ export default function ForBusinesses() {
                         {[
                             {
                                 icon: <Users className="h-8 w-8 text-emerald-600" />,
-                                title: "Reach 50,000+ Foodies",
-                                desc: "Get visible to a massive community of Halal food enthusiasts actively looking for their next meal."
+                                title: "Reach Halal-Conscious Diners",
+                                desc: "Get visible to local Muslim families and travelers actively searching for verified halal restaurants."
                             },
                             {
                                 icon: <ShieldCheck className="h-8 w-8 text-amber-600" />,
@@ -94,7 +94,7 @@ export default function ForBusinesses() {
                                 {[
                                     { step: "01", title: "Create Your Profile", desc: "Sign up and add your restaurant details, cuisine, and beautiful photos." },
                                     { step: "02", title: "Upload Certificate", desc: "Provide your Halal certification for our admin team to review and verify." },
-                                    { step: "03", title: "Go Live & Thrive", desc: "Once verified, your restaurant appears with a blue checkmark, attracting more customers." }
+                                    { step: "03", title: "Go Live & Thrive", desc: "Once verified, your restaurant appears with a green Owner Verified badge, helping diners eat with confidence." }
                                 ].map((item, i) => (
                                     <div key={i} className="flex gap-6">
                                         <div className="text-4xl font-black text-slate-100 select-none">{item.step}</div>

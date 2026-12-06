@@ -101,56 +101,59 @@ export async function getAllPlacesAdmin(): Promise<DbPlace[]> {
 
 
 export async function searchPlaces(query: string, coords?: {lat: number, lng: number}): Promise<DbPlace[]> {
-    const { data, error } = await supabase.rpc('search_places_v2', {
-        search_query: query,
-        user_lat: coords?.lat || null,
-        user_lng: coords?.lng || null,
-        radius_km: 50.0
-    });
+    const trimmed = (query || '').trim();
+    if (!trimmed) {
+        return getPlaces(coords);
+    }
 
-    if (error || !data || data.length === 0) {
-        if (error) console.error('Error searching places via RPC:', error);
-        
-        // Guaranteed Universal Fallback for typos and errors
-        const { data: allData } = await supabase
+    const safeTerm = trimmed.replace(/[,()%*]/g, ' ').replace(/\s+/g, ' ').trim();
+    const { data, error } = await supabase
+        .from('places')
+        .select(PLACE_LIST_COLUMNS)
+        .not('address', 'is', null)
+        .neq('address', '')
+        .neq('address', 'Address not listed')
+        .or(`name.ilike.%${safeTerm}%,city.ilike.%${safeTerm}%,address.ilike.%${safeTerm}%,cuisine.ilike.%${safeTerm}%`)
+        .order('verified', { ascending: false })
+        .order('rating', { ascending: false })
+        .order('review_count', { ascending: false })
+        .limit(150);
+    if (error) {
+        console.error('Error searching places:', error);
+        return [];
+    }
+
+    if (data && data.length > 0) {
+        return data;
+    }
+
+    // Multi-word token fallback (e.g., "biryani kolkata")
+    const tokens = safeTerm.split(' ').filter(t => t.length >= 3);
+    if (tokens.length > 1) {
+        const orClauses = tokens
+            .slice(0, 3)
+            .flatMap(t => [`name.ilike.%${t}%`, `city.ilike.%${t}%`, `cuisine.ilike.%${t}%`])
+            .join(',');
+        const { data: tokenData } = await supabase
             .from('places')
             .select(PLACE_LIST_COLUMNS)
             .not('address', 'is', null)
             .neq('address', '')
             .neq('address', 'Address not listed')
-            .limit(1500);
+            .or(orClauses)
+            .order('verified', { ascending: false })
+            .order('rating', { ascending: false })
+            .limit(100);
 
-        if (!allData) return [];
-
-        const cleansedSearch = query.replace(/\s+/g, '').toLowerCase();
-
-        // Subsequence matcher (handles missing letters like "drgapur" for "durgapur")
-        const isFuzzyMatch = (str: string, search: string) => {
-            if (!str) return false;
-            let i = 0, j = 0;
-            while (i < str.length && j < search.length) {
-                if (str[i] === search[j]) j++;
-                i++;
-            }
-            return j === search.length;
-        };
-
-        const fuzzyFiltered = allData.filter(p => {
-            const nameStr = (p.name || '').replace(/\s+/g, '').toLowerCase();
-            const cityStr = (p.city || '').replace(/\s+/g, '').toLowerCase();
-            const addrStr = (p.address || '').replace(/\s+/g, '').toLowerCase();
-            const cuisineStr = (p.cuisine || '').replace(/\s+/g, '').toLowerCase();
-
-            return isFuzzyMatch(nameStr, cleansedSearch) ||
-                   isFuzzyMatch(cityStr, cleansedSearch) ||
-                   isFuzzyMatch(addrStr, cleansedSearch) ||
-                   isFuzzyMatch(cuisineStr, cleansedSearch);
-        });
-
-        return fuzzyFiltered.slice(0, 50);
+        if (tokenData) {
+            return tokenData.filter(p => {
+                const hay = `${p.name || ''} ${p.city || ''} ${p.address || ''} ${p.cuisine || ''}`.toLowerCase();
+                return tokens.every(t => hay.includes(t.toLowerCase()));
+            });
+        }
     }
 
-    return data || [];
+    return [];
 }
 
 

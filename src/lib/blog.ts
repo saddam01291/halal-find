@@ -17,7 +17,7 @@ export const BLOG_POSTS: BlogPost[] = [
         date: '2026-05-19',
         author: 'FindHalal Team',
         category: 'News & Culture',
-        image: 'https://images.unsplash.com/photo-1596767571343-718610eb305c?w=800&q=80',
+        image: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=800&q=80',
         content: `
             <p><strong>West Bengal</strong> is witnessing an intense debate following the stricter enforcement of the <em>West Bengal Animal Slaughter Control Act, 1950</em>. The state government has reinforced rules requiring official fitness certificates before cattle slaughter and imposed strict restrictions on public slaughtering. This move has sparked widespread discussions across the state, highlighting the intersection of faith, law, and the rural economy.</p>
 

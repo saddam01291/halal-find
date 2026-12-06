@@ -81,7 +81,14 @@ export function HomeClient({ initialPlaces, initialPopularCities }: HomeClientPr
     }
 
     if (!activeSearchTerm && !userCoords) {
-      filtered = filtered.filter(p => p.rating && p.rating > 0 && p.review_count && p.review_count > 0);
+      // Show verified, OSM halal-tagged, or rated halal places (never filter out verified 0-rating places!)
+      filtered = filtered.filter(p =>
+        p.verified ||
+        p.verification_status === 'owner_verified' ||
+        p.verification_status === 'community_verified' ||
+        p.verification_status === 'osm_import' ||
+        (p.rating && p.rating > 0)
+      );
     }
 
     const scoredPlaces = filtered.map(p => {
@@ -139,7 +146,7 @@ export function HomeClient({ initialPlaces, initialPopularCities }: HomeClientPr
           <h1 className="text-[2.5rem] sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-slate-800 drop-shadow-sm leading-[1.1] sm:leading-[1.15] mb-4">
             Searching for <br />
             <span className="text-emerald-600">Halal Food</span> <br />
-            near by
+            nearby
           </h1>
 
           <p className="text-base sm:text-lg md:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed px-2 font-medium">
@@ -147,37 +154,6 @@ export function HomeClient({ initialPlaces, initialPopularCities }: HomeClientPr
           </p>
 
           <div className="flex flex-col items-center gap-4 sm:gap-6 mt-6 sm:mt-10 w-full">
-            {locationStatus === 'prompt' && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-                <div className="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-8 flex flex-col items-center gap-6 animate-in fade-in zoom-in-95 duration-300">
-                  <div className="h-16 w-16 rounded-full bg-emerald-100 flex items-center justify-center">
-                    <MapPin className="h-8 w-8 text-emerald-600" />
-                  </div>
-                  <div className="text-center">
-                    <h3 className="text-xl font-black text-slate-900 mb-2">Find Halal Near You</h3>
-                    <p className="text-slate-500 text-sm">
-                      Allow location access to discover verified halal restaurants nearby, or search manually.
-                    </p>
-                  </div>
-                  <div className="flex flex-col gap-3 w-full">
-                    <Button
-                      onClick={requestLocation}
-                      className="w-full h-13 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-bold text-base"
-                    >
-                      📍 Use My Location
-                    </Button>
-                    <Button
-                      onClick={clearLocation}
-                      variant="outline"
-                      className="w-full h-13 border-2 border-slate-200 text-slate-700 hover:bg-slate-50 rounded-2xl font-bold text-base"
-                    >
-                      🔍 Search Manually
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            )}
-
             {locationStatus === 'denied' && (
               <div className="w-full max-w-xl">
                 <div className="flex items-center gap-2 px-4 py-2.5 bg-amber-50 border border-amber-200 rounded-2xl text-sm">
@@ -219,13 +195,25 @@ export function HomeClient({ initialPlaces, initialPopularCities }: HomeClientPr
               </form>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-center gap-3 mt-4 sm:mt-6 text-sm font-semibold text-slate-500 w-full max-w-2xl mx-auto px-2">
+            {locationStatus !== 'granted' && locationStatus !== 'loading' && (
+              <button
+                type="button"
+                onClick={requestLocation}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition-colors"
+              >
+                <MapPin className="h-3.5 w-3.5" />
+                Use My Current Location
+              </button>
+            )}
+
+            <div className="flex flex-col sm:flex-row items-center gap-3 mt-2 sm:mt-4 text-sm font-semibold text-slate-500 w-full max-w-2xl mx-auto px-2">
               <span className="uppercase tracking-wider text-xs text-slate-400 whitespace-nowrap hidden sm:inline-block">Trending:</span>
               <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2 w-full justify-start sm:justify-center">
                 {[
                   { name: 'Dubai', slug: 'dubai' },
                   { name: 'London', slug: 'london' },
-                  { name: 'Delhi', slug: 'delhi' },
+                  { name: 'New Delhi', slug: 'new-delhi' },
+                  { name: 'Kolkata', slug: 'kolkata' },
                   { name: 'Hyderabad', slug: 'hyderabad' },
                   { name: 'Mumbai', slug: 'mumbai' }
                 ].map(city => (
@@ -553,8 +541,8 @@ export function HomeClient({ initialPlaces, initialPopularCities }: HomeClientPr
               <div className="h-16 w-16 bg-slate-900 text-white rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg shadow-slate-900/20">
                 <Store className="h-8 w-8" />
               </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-3">5,000+ Listings</h3>
-              <p className="text-sm text-slate-500 leading-relaxed">Growing daily with verified halal hotels, places, food, and restaurants across the globe.</p>
+              <h3 className="text-xl font-bold text-slate-900 mb-3">Transparent Badges</h3>
+              <p className="text-sm text-slate-500 leading-relaxed">Every spot clearly shows whether it is Owner Certified, Community Vouched, OSM Imported, or Unverified.</p>
             </div>
           </div>
 
